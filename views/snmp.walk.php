@@ -1121,4 +1121,11 @@ $content->addItem(new CJsScript('<script>
 })();
 </script>'));
 
-ViewRenderer::render($pageTitle, $styleTag, $content);
+$footer = new CDiv('
+	<div style="text-align:center; padding: 15px; font-size: 12px; opacity: 0.5; margin-top: 10px; font-weight: bold;">
+		&copy; 2006-2026 by <a href="https://georgeofilho.github.io" target="_blank">George Filho - SuporTI Soluções Técnicas</a>. All rights reserved.
+	</div>
+');
+$content->addItem($footer);
+
+ViewRenderer::render($pageTitle, null, $content);
