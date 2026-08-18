@@ -29,7 +29,7 @@ class Module extends ModuleBase {
 
                 if ($app->hasMethod('Component')) {
                     \APP::Component()->get('menu.main')
-                        ->findOrAdd(_('IT Support'))
+                        ->findOrAdd(_('SuporTI'))
                         ->setIcon('zi-server')
                         ->getSubmenu()
                         ->add(
