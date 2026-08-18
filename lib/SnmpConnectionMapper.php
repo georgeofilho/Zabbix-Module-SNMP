@@ -3,12 +3,12 @@
 namespace Modules\ZabbixSnmp\Lib;
 
 /**
- * 将 Zabbix Host Interface SNMPv3 字段规范化为 net-snmp 可识别的字符串。
+ * Normalizes Zabbix Host Interface SNMPv3 fields into net-snmp recognizable strings.
  *
- * Zabbix 7.x API 返回 securitylevel / authprotocol / privprotocol 为整型枚举；
- * Zabbix 6.x 或手动连接模式可能已是字符串。本类兼容两种输入。
+ * Zabbix API returns securitylevel / authprotocol / privprotocol as integer enums,
+ * while manual connection mode might use strings. This class supports both inputs.
  *
- * @see https://www.zabbix.com/documentation/7.0/en/manual/api/reference/hostinterface/object
+ * @see https://www.zabbix.com/documentation/current/en/manual/api/reference/hostinterface/object
  */
 class SnmpConnectionMapper {
 
@@ -36,12 +36,12 @@ class SnmpConnectionMapper {
         5 => 'AES256C',
     ];
 
-    /** net-snmp -a 常用名（Zabbix API 为 SHA1） */
+    /** net-snmp -a common name (Zabbix API is SHA1) */
     private const AUTH_NETSNMP = [
         'SHA1' => 'SHA',
     ];
 
-    /** net-snmp -x 常用名（Zabbix API 为 AES128） */
+    /** net-snmp -x common name (Zabbix API is AES128) */
     private const PRIV_NETSNMP = [
         'AES128' => 'AES',
     ];
@@ -110,7 +110,7 @@ class SnmpConnectionMapper {
             }
         }
 
-        // 手动模式常见简写 DES / AES
+        // Common shorthand for manual mode DES / AES
         if ($normalized === 'AES') {
             return 'AES';
         }

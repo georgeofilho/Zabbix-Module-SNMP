@@ -2,11 +2,11 @@
 
 namespace Modules\ZabbixSnmp;
 
-require_once __DIR__ . '/lib/ZabbixVersion.php';
+
 require_once __DIR__ . '/lib/LanguageManager.php';
 
 use Modules\ZabbixSnmp\Lib\LanguageManager;
-use Modules\ZabbixSnmp\Lib\ZabbixVersion;
+
 use CMenu;
 use CMenuItem;
 
@@ -29,7 +29,8 @@ class Module extends ModuleBase {
 
                 if ($app->hasMethod('Component')) {
                     \APP::Component()->get('menu.main')
-                        ->findOrAdd(_('Data collection'))
+                        ->findOrAdd(_('IT Support'))
+                        ->setIcon('zi-server')
                         ->getSubmenu()
                         ->add(
                             (new CMenuItem(LanguageManager::t('SNMP Assistant')))->setSubMenu(

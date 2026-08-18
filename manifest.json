@@ -2,7 +2,7 @@
     "manifest_version": 2.0,
     "id": "zabbix-snmp",
     "name": "Zabbix SNMP",
-    "author": "火星小刘",
+    "author": "X-Mars",
     "url": "https://github.com/X-Mars/zabbix_modules",
     "version": "1.0.0",
     "namespace": "ZabbixSnmp",
