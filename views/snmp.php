@@ -4,7 +4,7 @@ require_once dirname(__DIR__) . '/lib/ViewRenderer.php';
 
 use Modules\ZabbixSnmp\Lib\ViewRenderer;
 
-$pageTitle = $data['title'] ?? _('Zabbix Mibs');
+$pageTitle = $data['title'] ?? _('SNMP Mibs');
 $directories = $data['directories'] ?? [];
 $files = $data['files'] ?? [];
 $selectedDirectory = $data['selected_directory'] ?? '';

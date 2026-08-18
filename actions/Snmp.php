@@ -120,7 +120,7 @@ class Snmp extends CController {
         }
 
         $response = new CControllerResponseData([
-            'title' => _('Zabbix Mibs'),
+            'title' => _('SNMP Mibs'),
             'selected_directory' => $selectedDirectory,
             'search' => $search,
             'directories' => $directories,
@@ -141,7 +141,7 @@ class Snmp extends CController {
             'test_result' => $testResult
         ]);
 
-        $response->setTitle(_('Zabbix Mibs'));
+        $response->setTitle(_('SNMP Mibs'));
         $this->setResponse($response);
     }
 

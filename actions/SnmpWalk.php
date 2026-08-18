@@ -59,7 +59,7 @@ class SnmpWalk extends CController {
         }
 
         $response = new CControllerResponseData([
-            'title' => _('Zabbix Walk'),
+            'title' => _('SNMP Walk'),
             'groupid' => $groupid,
             'hostid' => $hostid,
             'host_groups' => $hostGroups,
@@ -70,7 +70,7 @@ class SnmpWalk extends CController {
             'template_groups' => $this->getTemplateGroups()
         ]);
 
-        $response->setTitle(_('Zabbix Walk'));
+        $response->setTitle(_('SNMP Walk'));
         $this->setResponse($response);
     }
 

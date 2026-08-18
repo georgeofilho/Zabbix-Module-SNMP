@@ -33,8 +33,8 @@ class Module extends ModuleBase {
                         ->add(
                             (new CMenuItem(_('SNMP Assistant')))->setSubMenu(
                                 new CMenu([
-                                    (new CMenuItem(_('Zabbix Mibs')))->setAction('snmp'),
-                                    (new CMenuItem(_('Zabbix Walk')))->setAction('snmp.walk')
+                                    (new CMenuItem(_('SNMP Mibs')))->setAction('snmp'),
+                                    (new CMenuItem(_('SNMP Walk')))->setAction('snmp.walk')
                                 ])
                             )
                         );

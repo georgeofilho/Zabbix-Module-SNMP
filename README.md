@@ -14,7 +14,7 @@ This is a Zabbix frontend module that provides an SNMP assistant. It adds an **S
 
 ## Features
 
-### MIB Browser (Zabbix Mibs)
+### MIB Browser (SNMP Mibs)
 
 - **Automatic MIB directory scan**: Detects common Linux / Unix / Windows SNMP MIB directories and prioritizes directories from the `MIBDIRS` environment variable
 - **Directory and file dropdowns**: Select a directory and MIB file via dropdowns
@@ -23,7 +23,7 @@ This is a Zabbix frontend module that provides an SNMP assistant. It adds an **S
 - **Fullscreen view**: The object list supports a fullscreen dialog
 - **Copy and test**: Copy the snmpget command or run a test against the selected host
 
-### SNMP Walk (Zabbix Walk)
+### SNMP Walk (SNMP Walk)
 
 - **Host group + host selection**: Automatically reads the host's SNMP interface and connection parameters (v1 / v2c / v3, with macro resolution)
 - **Tabular results**: Parses snmpwalk output into a table showing index, OID, resolved OID, MIB file, module, data type, and value
@@ -53,7 +53,7 @@ git clone https://github.com/X-Mars/zabbix_modules.git /usr/share/zabbix/ui/modu
 1. Go to **Administration → General → Modules**.
 2. Click **Scan directory** to scan for new modules.
 3. Find the "Zabbix SNMP" module and enable it.
-4. Refresh the page. The module will appear under the **Data collection** menu as "SNMP Assistant" submenu, containing "Zabbix Mibs" and "Zabbix Walk" subitems.
+4. Refresh the page. The module will appear under the **Data collection** menu as "SNMP Assistant" submenu, containing "SNMP Mibs" and "SNMP Walk" subitems.
 
 ## Default directories
 

@@ -6,7 +6,7 @@ require_once dirname(__DIR__) . '/lib/ViewRenderer.php';
 use Modules\ZabbixSnmp\Lib\MibRepository;
 use Modules\ZabbixSnmp\Lib\ViewRenderer;
 
-$pageTitle = $data['title'] ?? _('Zabbix Walk');
+$pageTitle = $data['title'] ?? _('SNMP Walk');
 $groupid = $data['groupid'] ?? '';
 $hostid = $data['hostid'] ?? '';
 $hostGroups = $data['host_groups'] ?? [];
