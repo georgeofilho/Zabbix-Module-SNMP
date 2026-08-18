@@ -61,67 +61,6 @@ function buildSnmpUrl(array $params, array $data): string {
     return $url;
 }
 
-function shellQuote(string $value): string {
-    return "'" . str_replace("'", "'\"'\"'", $value) . "'";
-}
-
-function getObjectTestOid(array $object): string {
-    $oid = trim((string) ($object['oid_numeric'] ?? $object['oid'] ?? ''));
-    if ($oid === '' || $oid === '-') {
-        return '';
-    }
-
-    $kind = strtoupper(trim((string) ($object['kind'] ?? '')));
-    $syntax = strtoupper(trim((string) ($object['syntax'] ?? '')));
-    if ($kind === 'OBJECT-TYPE' && stripos($syntax, 'SEQUENCE OF') === false && !preg_match('/\.0$/', $oid)) {
-        $oid .= '.0';
-    }
-
-    return $oid;
-}
-
-function buildSnmpGetCommand(array $connection, array $object): string {
-    $address = trim((string) ($connection['address'] ?? ''));
-    if ($address === '') {
-        return '# SNMP target is empty';
-    }
-
-    $port = trim((string) ($connection['port'] ?? '161'));
-    $target = $address . ':' . ($port !== '' ? $port : '161');
-    $oid = getObjectTestOid($object);
-    if ($oid === '') {
-        return '# OID is empty';
-    }
-
-    $version = strtolower(trim((string) ($connection['version'] ?? '2c')));
-    if ($version === '1') {
-        $community = (string) ($connection['community'] ?? 'public');
-        return 'snmpget -v1 -c ' . shellQuote($community) . ' ' . shellQuote($target) . ' ' . shellQuote($oid);
-    }
-
-    if ($version === '3') {
-        $securityName = (string) ($connection['securityname'] ?? '');
-        $securityLevel = (string) ($connection['securitylevel'] ?? 'noAuthNoPriv');
-        $authProtocol = strtoupper((string) ($connection['authprotocol'] ?? 'SHA'));
-        $authPass = (string) ($connection['authpassphrase'] ?? '');
-        $privProtocol = strtoupper((string) ($connection['privprotocol'] ?? 'AES'));
-        $privPass = (string) ($connection['privpassphrase'] ?? '');
-
-        $cmd = 'snmpget -v3 -u ' . shellQuote($securityName) . ' -l ' . shellQuote($securityLevel);
-        if ($securityLevel === 'authNoPriv' || $securityLevel === 'authPriv') {
-            $cmd .= ' -a ' . shellQuote($authProtocol) . ' -A ' . shellQuote($authPass);
-        }
-        if ($securityLevel === 'authPriv') {
-            $cmd .= ' -x ' . shellQuote($privProtocol) . ' -X ' . shellQuote($privPass);
-        }
-
-        return $cmd . ' ' . shellQuote($target) . ' ' . shellQuote($oid);
-    }
-
-    $community = (string) ($connection['community'] ?? 'public');
-    return 'snmpget -v2c -c ' . shellQuote($community) . ' ' . shellQuote($target) . ' ' . shellQuote($oid);
-}
-
 $styleTag = null;
 
 $content = (new CDiv())->addClass('snmp-page');
@@ -133,7 +72,6 @@ $topForm->addClass('snmp-controls');
 $topForm->setAttribute('method', 'get');
 $topForm->setAttribute('action', 'zabbix.php');
 $topForm->addItem((new CTag('input'))->setAttribute('type', 'hidden')->setAttribute('name', 'action')->setAttribute('value', 'snmp'));
-$topForm->addItem((new CTag('input'))->setAttribute('type', 'hidden')->setAttribute('name', 'conn_mode')->setAttribute('value', $connMode));
 
 $directorySelect = (new CTag('select', true))
     ->addClass('snmp-select')
@@ -172,51 +110,6 @@ if (empty($files)) {
 }
 $topForm->addItem($fileSelect);
 
-$groupSelect = (new CTag('select', true))
-    ->addClass('snmp-select')
-    ->setAttribute('name', 'groupid')
-    ->setAttribute('onchange', 'this.form.submit()');
-foreach ($hostGroups as $group) {
-    $option = (new CTag('option', true, htmlspecialchars((string) ($group['name'] ?? ''), ENT_QUOTES, 'UTF-8')))
-        ->setAttribute('value', $group['groupid']);
-    if ((string) $group['groupid'] === (string) $groupid) {
-        $option->setAttribute('selected', 'selected');
-    }
-    $groupSelect->addItem($option);
-}
-$topForm->addItem($groupSelect);
-
-$hostSelect = (new CTag('select', true))
-    ->addClass('snmp-select')
-    ->setAttribute('name', 'hostid')
-    ->setAttribute('onchange', 'this.form.submit()');
-if (empty($hosts)) {
-    $hostSelect->addItem(
-        (new CTag('option', true, _('No hosts in selected group')))
-            ->setAttribute('value', '')
-            ->setAttribute('selected', 'selected')
-    );
-} else {
-    foreach ($hosts as $host) {
-        $name = (string) ($host['name'] ?? '');
-        if (!empty($host['has_snmp'])) {
-            $name .= ' [SNMP]';
-        } elseif (!empty($host['has_agent'])) {
-            $name .= ' [Agent]';
-        } else {
-            $name .= ' [' . _('No interface') . ']';
-        }
-        
-        $option = (new CTag('option', true, htmlspecialchars($name, ENT_QUOTES, 'UTF-8')))
-            ->setAttribute('value', (string) ($host['hostid'] ?? ''));
-        if ((string) ($host['hostid'] ?? '') === (string) $hostid) {
-            $option->setAttribute('selected', 'selected');
-        }
-        $hostSelect->addItem($option);
-    }
-}
-$topForm->addItem($hostSelect);
-
 $topForm->addItem(
     (new CTag('button', true, _('View Source')))
         ->addClass('snmp-btn snmp-btn-outline js-view-source')
@@ -229,32 +122,6 @@ $topForm->addItem(
 
 $top->addItem($topForm);
 
-$profile = (new CDiv())->addClass('snmp-profile');
-$profile->addItem((new CTag('h3', true, _('Current Host SNMP Profile')))->addClass('snmp-profile-title'));
-
-if (!empty($hostConnection)) {
-    $profileRows = [
-        _('Host') . ': ' . ($hostConnection['host_name'] ?? '-'),
-        _('Address') . ': ' . (($hostConnection['address'] ?? '-') . ':' . ($hostConnection['port'] ?? '161')),
-        _('Version') . ': ' . ($hostConnection['version'] ?? '-')
-    ];
-
-    if (($hostConnection['version'] ?? '') === '3') {
-        $profileRows[] = _('Security Name') . ': ' . ($hostConnection['securityname'] ?? '-');
-        $profileRows[] = _('Security Level') . ': ' . ($hostConnection['securitylevel'] ?? '-');
-        $profileRows[] = _('Auth Protocol') . ': ' . ($hostConnection['authprotocol'] ?? '-');
-        $profileRows[] = _('Priv Protocol') . ': ' . ($hostConnection['privprotocol'] ?? '-');
-    } else {
-        $profileRows[] = _('Community') . ': ' . ($hostConnection['community'] ?? '-');
-    }
-
-    foreach ($profileRows as $rowText) {
-        $profile->addItem((new CDiv($rowText))->addClass('snmp-profile-item'));
-    }
-} else {
-    $profile->addItem((new CDiv(_('No SNMP interface found on this host.')))->addClass('snmp-profile-item'));
-}
-$top->addItem($profile);
 $content->addItem($top);
 
 $layout = (new CDiv())->addClass('snmp-layout');
@@ -282,42 +149,7 @@ if ($selectedMissing) {
     $right->addItem((new CDiv(_('The selected MIB file is unavailable.')))->addClass('snmp-notice'));
 }
 
-if ($testResult !== null) {
-    $resultClass = !empty($testResult['ok']) ? 'snmp-success' : 'snmp-notice';
-    $resultTitle = !empty($testResult['ok']) ? _('SNMP Test Success') : _('SNMP Test Failed');
-    $resultCard = (new CDiv())->addClass('snmp-test-result-card')->addClass($resultClass);
 
-    $resultHead = (new CDiv())->addClass('snmp-test-result-head');
-    $resultHead->addItem((new CTag('h3', true, $resultTitle))->addClass('snmp-test-result-title'));
-    $resultHead->addItem((new CDiv(!empty($testResult['ok']) ? _('Success') : _('Failed')))->addClass('snmp-test-result-badge')->addClass($resultClass));
-    $resultCard->addItem($resultHead);
-
-    $resultGrid = (new CDiv())->addClass('snmp-test-result-grid');
-    $resultRows = [
-        ['label' => _('Name'), 'value' => $testResult['symbol'] ?? '-', 'is_result' => false],
-        ['label' => _('OID'), 'value' => $testResult['oid'] ?? '-', 'is_result' => false],
-        ['label' => _('Resolved OID'), 'value' => $testResult['resolved_oid'] ?? '-', 'is_result' => false],
-        ['label' => _('Result'), 'value' => $testResult['message'] ?? '-', 'is_result' => true]
-    ];
-
-    foreach ($resultRows as $resultRow) {
-        $field = (new CDiv())->addClass('snmp-test-result-field');
-        if (!empty($resultRow['is_result'])) {
-            $field->addClass('snmp-test-result-field-result');
-        }
-
-        $field->addItem((new CDiv($resultRow['label']))->addClass('snmp-test-result-label'));
-        $valueDiv = (new CDiv((string) $resultRow['value']))->addClass('snmp-test-result-value');
-        if (!empty($resultRow['is_result'])) {
-            $valueDiv->addClass(!empty($testResult['ok']) ? 'snmp-test-result-value-success' : 'snmp-test-result-value-failed');
-        }
-        $field->addItem($valueDiv);
-        $resultGrid->addItem($field);
-    }
-
-    $resultCard->addItem($resultGrid);
-    $right->addItem($resultCard);
-}
 
 if ($selectedFile !== null) {
     $objects = $selectedFile['snmp_objects'] ?? [];
@@ -334,8 +166,7 @@ if ($selectedFile !== null) {
             _('OID'),
             _('Attributes'),
             _('Description'),
-            _('Line'),
-            _('Action')
+            _('Line')
         ] as $headerIndex => $header) {
             $th = new CTag('th', true, $header);
             if ($headerIndex === 4) {
@@ -377,26 +208,7 @@ if ($selectedFile !== null) {
             $row->addItem((new CTag('td', true, htmlspecialchars((string) $object['description'])))->addClass('snmp-col-desc'));
             $row->addItem(new CTag('td', true, (string) ($object['start_line'] ?? '-')));
 
-            $actionCell = new CTag('td', true);
-            $actions = (new CDiv())->addClass('snmp-row-actions');
-            $copyButton = (new CTag('button', true, _('Copy Command')))
-                ->addClass('snmp-row-test js-copy-snmpcmd')
-                ->setAttribute('type', 'button')
-                ->setAttribute('data-cmd', buildSnmpGetCommand($hostConnection, $object));
-            $testLink = new CLink(
-                _('Test'),
-                buildSnmpUrl([
-                    'file' => $selectedFile['path'] ?? '',
-                    'test' => 1,
-                    'test_oid' => $object['oid'] ?? '',
-                    'test_symbol' => $object['name'] ?? ''
-                ], $data)
-            );
-            $testLink->addClass('snmp-row-test js-snmp-test-link');
-            $actions->addItem($testLink);
-            $actions->addItem($copyButton);
-            $actionCell->addItem($actions);
-            $row->addItem($actionCell);
+
 
             $tbody->addItem($row);
         }
@@ -579,52 +391,7 @@ $content->addItem(new CJsScript('<script>
             return;
         }
 
-        var testLink = e.target.closest(".js-snmp-test-link");
-        if (testLink) {
-            e.preventDefault();
-            refreshRightPanel(testLink.href);
-            return;
-        }
 
-        var copyBtn = e.target.closest(".js-copy-snmpcmd");
-        if (copyBtn) {
-            e.preventDefault();
-
-            var cmd = copyBtn.getAttribute("data-cmd") || "";
-            if (!cmd) {
-                return;
-            }
-
-            var copiedLabel = ' . json_encode(_('Copied')) . ';
-            var originalLabel = copyBtn.textContent;
-            var finishCopy = function() {
-                copyBtn.textContent = copiedLabel;
-                setTimeout(function() {
-                    copyBtn.textContent = originalLabel;
-                }, 1000);
-            };
-
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(cmd).then(finishCopy).catch(function() {
-                    var ta = document.createElement("textarea");
-                    ta.value = cmd;
-                    document.body.appendChild(ta);
-                    ta.select();
-                    document.execCommand("copy");
-                    document.body.removeChild(ta);
-                    finishCopy();
-                });
-            } else {
-                var ta = document.createElement("textarea");
-                ta.value = cmd;
-                document.body.appendChild(ta);
-                ta.select();
-                document.execCommand("copy");
-                document.body.removeChild(ta);
-                finishCopy();
-            }
-            return;
-        }
 
         if (e.target === modal) {
             closeModal();

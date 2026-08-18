@@ -13,10 +13,17 @@
 }
 
 .snmp-controls {
-    display: grid;
-    grid-template-columns: minmax(200px, 1fr) minmax(200px, 1fr) minmax(160px, 0.9fr) minmax(160px, 0.9fr) auto;
+    display: flex;
     gap: 10px;
     align-items: center;
+}
+.snmp-controls > .snmp-select {
+    flex: 1;
+}
+.snmp-controls > .snmp-btn {
+    flex: 0 0 auto;
+    margin-left: auto;
+    padding: 0 30px;
 }
 
 .snmp-input,
