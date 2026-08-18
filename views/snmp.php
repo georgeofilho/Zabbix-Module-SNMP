@@ -192,36 +192,27 @@ $hostSelect = (new CTag('select', true))
     ->setAttribute('onchange', 'this.form.submit()');
 if (empty($hosts)) {
     $hostSelect->addItem(
-        (new CTag('option', true, _('No SNMP hosts in selected group')))
+        (new CTag('option', true, _('No hosts in selected group')))
             ->setAttribute('value', '')
             ->setAttribute('selected', 'selected')
     );
 } else {
-    $selectedHostFound = false;
     foreach ($hosts as $host) {
-        $option = (new CTag('option', true, htmlspecialchars((string) ($host['name'] ?? ''), ENT_QUOTES, 'UTF-8')))
-            ->setAttribute('value', $host['hostid']);
-        if ((string) $host['hostid'] === (string) $hostid) {
+        $name = (string) ($host['name'] ?? '');
+        if (!empty($host['has_snmp'])) {
+            $name .= ' [SNMP]';
+        } elseif (!empty($host['has_agent'])) {
+            $name .= ' [Agent]';
+        } else {
+            $name .= ' [' . _('No interface') . ']';
+        }
+        
+        $option = (new CTag('option', true, htmlspecialchars($name, ENT_QUOTES, 'UTF-8')))
+            ->setAttribute('value', (string) ($host['hostid'] ?? ''));
+        if ((string) ($host['hostid'] ?? '') === (string) $hostid) {
             $option->setAttribute('selected', 'selected');
-            $selectedHostFound = true;
         }
         $hostSelect->addItem($option);
-    }
-
-    if (!$selectedHostFound && isset($hosts[0])) {
-        $hostSelect = (new CTag('select', true))
-            ->addClass('snmp-select')
-            ->setAttribute('name', 'hostid')
-            ->setAttribute('onchange', 'this.form.submit()');
-
-        foreach ($hosts as $index => $host) {
-            $option = (new CTag('option', true, htmlspecialchars((string) ($host['name'] ?? ''), ENT_QUOTES, 'UTF-8')))
-                ->setAttribute('value', $host['hostid']);
-            if ($index === 0) {
-                $option->setAttribute('selected', 'selected');
-            }
-            $hostSelect->addItem($option);
-        }
     }
 }
 $topForm->addItem($hostSelect);
@@ -651,11 +642,11 @@ $content->addItem(new CJsScript('<script>
 })();
 </script>'));
 
-$footer = new CDiv('
-	<div style="text-align:center; padding: 15px; font-size: 12px; opacity: 0.5; margin-top: 10px; font-weight: bold;">
-		&copy; 2006-2026 by <a href="https://georgeofilho.github.io" target="_blank">George Filho - SuporTI Soluções Técnicas</a>. All rights reserved.
-	</div>
-');
+$footer = (new CDiv([
+	'© 2006-2026 by ',
+	(new CLink('George Filho - SuporTI Soluções Técnicas', 'https://georgeofilho.github.io'))->setAttribute('target', '_blank'),
+	'. All rights reserved.'
+]))->setAttribute('style', 'text-align: center; padding: 15px; font-size: 12px; opacity: 0.5; margin-top: 10px; font-weight: bold; width: 100%; align-self: center;');
 $content->addItem($footer);
 
 ViewRenderer::render($pageTitle, null, $content);

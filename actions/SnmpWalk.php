@@ -27,6 +27,7 @@ class SnmpWalk extends CController {
             'groupid' => 'string',
             'hostid' => 'string',
             'walk_oid' => 'string',
+            'custom_community' => 'string',
             'run' => 'in 0,1'
         ]);
     }
@@ -38,7 +39,8 @@ class SnmpWalk extends CController {
     protected function doAction(): void {
         $groupid = trim((string) $this->getInput('groupid', ''));
         $hostid = trim((string) $this->getInput('hostid', ''));
-        $walkOid = trim((string) $this->getInput('walk_oid', '1.3.6.1.2.1'));
+        $walkOid = trim((string) $this->getInput('walk_oid', ''));
+        $customCommunity = trim((string) $this->getInput('custom_community', ''));
         $run = ((string) $this->getInput('run', '0') === '1');
 
         $hostGroups = $this->getHostGroups();
@@ -47,11 +49,23 @@ class SnmpWalk extends CController {
         }
 
         $hosts = $this->getHostsByGroup($groupid);
-        if ($hostid === '' && !empty($hosts)) {
+
+        $hostExists = false;
+        foreach ($hosts as $h) {
+            if ((string)$h['hostid'] === $hostid) {
+                $hostExists = true;
+                break;
+            }
+        }
+
+        if (!$hostExists && !empty($hosts)) {
             $hostid = (string) $hosts[0]['hostid'];
         }
 
         $hostConnection = $this->getHostSnmpConnection($hostid);
+        if ($customCommunity !== '') {
+            $hostConnection['community'] = $customCommunity;
+        }
 
         $walkResult = null;
         if ($run) {
@@ -66,6 +80,7 @@ class SnmpWalk extends CController {
             'hosts' => $hosts,
             'host_connection' => $hostConnection,
             'walk_oid' => $walkOid,
+            'custom_community' => $customCommunity,
             'walk_result' => $walkResult,
             'template_groups' => $this->getTemplateGroups()
         ]);
@@ -115,6 +130,7 @@ class SnmpWalk extends CController {
         try {
             $hosts = API::Host()->get([
                 'output' => ['hostid', 'name', 'host'],
+                'selectInterfaces' => ['type'],
                 'groupids' => [$groupid],
                 'sortfield' => 'name',
                 'sortorder' => 'ASC'
@@ -124,37 +140,31 @@ class SnmpWalk extends CController {
                 return [];
             }
 
-            $hostids = [];
+            $enrichedHosts = [];
             foreach ($hosts as $host) {
-                if (isset($host['hostid']) && $host['hostid'] !== '') {
-                    $hostids[] = (string) $host['hostid'];
+                $hid = (string) ($host['hostid'] ?? '');
+                if ($hid !== '') {
+                    $hasSnmp = false;
+                    $hasAgent = false;
+                    
+                    if (isset($host['interfaces']) && is_array($host['interfaces'])) {
+                        foreach ($host['interfaces'] as $iface) {
+                            $type = (int) ($iface['type'] ?? 0);
+                            if ($type === 2) {
+                                $hasSnmp = true;
+                            } elseif ($type === 1) {
+                                $hasAgent = true;
+                            }
+                        }
+                    }
+                    
+                    $host['has_snmp'] = $hasSnmp;
+                    $host['has_agent'] = $hasAgent;
+                    $enrichedHosts[] = $host;
                 }
             }
 
-            if (empty($hostids)) {
-                return [];
-            }
-
-            $interfaces = API::HostInterface()->get([
-                'output' => ['hostid'],
-                'hostids' => $hostids,
-                'filter' => ['type' => 2]
-            ]);
-
-            if (!is_array($interfaces) || empty($interfaces)) {
-                return [];
-            }
-
-            $snmpHostids = [];
-            foreach ($interfaces as $iface) {
-                if (isset($iface['hostid'])) {
-                    $snmpHostids[(string) $iface['hostid']] = true;
-                }
-            }
-
-            return array_values(array_filter($hosts, static function (array $host) use ($snmpHostids): bool {
-                return isset($snmpHostids[(string) ($host['hostid'] ?? '')]);
-            }));
+            return $enrichedHosts;
         } catch (\Throwable $e) {
             return [];
         }

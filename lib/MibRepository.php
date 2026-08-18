@@ -574,13 +574,13 @@ class MibRepository {
 
     public static function walkOid(string $oid, array $connection): array {
         $oid = trim($oid);
-        if ($oid === '') {
-            return ['ok' => false, 'message' => _('OID is empty'), 'lines' => []];
-        }
+        $normalizedOid = '';
 
-        $normalizedOid = self::normalizeOid($oid);
-        if ($normalizedOid === null) {
-            return ['ok' => false, 'message' => _('OID format is invalid'), 'lines' => []];
+        if ($oid !== '') {
+            $normalizedOid = self::normalizeOid($oid);
+            if ($normalizedOid === null) {
+                return ['ok' => false, 'message' => _('OID format is invalid'), 'lines' => []];
+            }
         }
 
         $address = trim((string) ($connection['address'] ?? ''));
@@ -859,6 +859,7 @@ class MibRepository {
     ): ?string {
         $flags = ($numericOnly ? '-On ' : '') . '-t 2 -r 1';
         $base = self::buildMibEnvironmentPrefix() . 'snmpwalk ' . $flags;
+        $oidArg = $oid !== '' ? ' ' . escapeshellarg($oid) : '';
 
         if ($version === '1' || $version === '2c' || $version === '2') {
             $community = (string) ($connection['community'] ?? 'public');
@@ -867,7 +868,7 @@ class MibRepository {
                 . ' -v ' . escapeshellarg($version === '1' ? '1' : '2c')
                 . ' -c ' . escapeshellarg($community)
                 . ' ' . escapeshellarg($target)
-                . ' ' . escapeshellarg($oid);
+                . $oidArg;
         }
 
         if ($version === '3') {
@@ -897,7 +898,7 @@ class MibRepository {
                     . ' -X ' . escapeshellarg($privPass);
             }
 
-            return $cmd . ' ' . escapeshellarg($target) . ' ' . escapeshellarg($oid);
+            return $cmd . ' ' . escapeshellarg($target) . $oidArg;
         }
 
         return null;

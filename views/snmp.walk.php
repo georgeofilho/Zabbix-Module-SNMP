@@ -12,7 +12,8 @@ $hostid = $data['hostid'] ?? '';
 $hostGroups = $data['host_groups'] ?? [];
 $hosts = $data['hosts'] ?? [];
 $hostConnection = $data['host_connection'] ?? [];
-$walkOid = $data['walk_oid'] ?? '1.3.6.1.2.1';
+$walkOid = $data['walk_oid'] ?? '';
+$customCommunity = $data['custom_community'] ?? '';
 $walkResult = $data['walk_result'] ?? null;
 $templateGroups = $data['template_groups'] ?? [];
 
@@ -112,13 +113,22 @@ $hostSelect = (new CTag('select', true))
 
 if (empty($hosts)) {
     $hostSelect->addItem(
-        (new CTag('option', true, _('No SNMP hosts in selected group')))
+        (new CTag('option', true, _('No hosts in selected group')))
             ->setAttribute('value', '')
             ->setAttribute('selected', 'selected')
     );
 } else {
     foreach ($hosts as $host) {
-        $option = (new CTag('option', true, htmlspecialchars((string) ($host['name'] ?? ''), ENT_QUOTES, 'UTF-8')))
+        $name = (string) ($host['name'] ?? '');
+        if (!empty($host['has_snmp'])) {
+            $name .= ' [SNMP]';
+        } elseif (!empty($host['has_agent'])) {
+            $name .= ' [Agent]';
+        } else {
+            $name .= ' [' . _('No interface') . ']';
+        }
+        
+        $option = (new CTag('option', true, htmlspecialchars($name, ENT_QUOTES, 'UTF-8')))
             ->setAttribute('value', (string) ($host['hostid'] ?? ''));
         if ((string) ($host['hostid'] ?? '') === (string) $hostid) {
             $option->setAttribute('selected', 'selected');
@@ -131,6 +141,23 @@ $filterForm->addItem($hostField);
 
 $top->addItem($filterForm);
 
+$selectedHostHasSnmp = false;
+$selectedHostHasAgent = false;
+foreach ($hosts as $host) {
+    if ((string) ($host['hostid'] ?? '') === (string) $hostid) {
+        $selectedHostHasSnmp = !empty($host['has_snmp']);
+        $selectedHostHasAgent = !empty($host['has_agent']);
+        break;
+    }
+}
+
+if ($hostid !== '' && !$selectedHostHasSnmp) {
+    $warningMsg = $selectedHostHasAgent 
+        ? _('Host via Agent: This host does not have an active SNMP interface.') 
+        : _('No Interface: This host does not have an active SNMP interface.');
+    $top->addItem((new CDiv($warningMsg))->addClass('snmp-warning-msg'));
+}
+
 if (!empty($hostConnection)) {
     $profile = (new CDiv())->addClass('snmp-profile');
     $profile->addItem((new CDiv(_('Host') . ': ' . ($hostConnection['host_name'] ?? '-')))->addClass('snmp-profile-item'));
@@ -138,11 +165,11 @@ if (!empty($hostConnection)) {
     $profile->addItem((new CDiv(_('Version') . ': ' . ($hostConnection['version'] ?? '-')))->addClass('snmp-profile-item'));
 
     if (($hostConnection['version'] ?? '') === '3') {
-        $profile->addItem((new CDiv(_('Security Name') . ': ' . ($hostConnection['securityname'] ?? '-')))->addClass('snmp-profile-item'));
+        $profile->addItem((new CDiv(_('SecName') . ': ' . ($hostConnection['securityname'] ?? '-')))->addClass('snmp-profile-item'));
+        $profile->addItem((new CDiv(_('SecLevel') . ': ' . ($hostConnection['securitylevel'] ?? '-')))->addClass('snmp-profile-item'));
     } else {
-        $profile->addItem((new CDiv(_('Community') . ': ' . ($hostConnection['community'] ?? '-')))->addClass('snmp-profile-item'));
+        $profile->addItem((new CDiv(_('Community') . ': ' . ($hostConnection['community'] ?? 'public')))->addClass('snmp-profile-item'));
     }
-
     $top->addItem($profile);
 }
 
@@ -160,11 +187,20 @@ $oidInput = (new CTag('input'))
     ->setAttribute('type', 'text')
     ->setAttribute('name', 'walk_oid')
     ->setAttribute('value', (string) $walkOid)
-    ->setAttribute('placeholder', _('Enter OID to walk, e.g. 1.3.6.1.2.1'));
+    ->setAttribute('placeholder', _('Enter OID (e.g. 1.3.6.1.2.1 or empty for all)'));
 $runForm->addItem($oidInput);
+
+$communityInput = (new CTag('input'))
+    ->addClass('snmp-input')
+    ->setAttribute('type', 'text')
+    ->setAttribute('name', 'custom_community')
+    ->setAttribute('value', (string) $customCommunity)
+    ->setAttribute('placeholder', _('Community (Optional)'));
+$runForm->addItem($communityInput);
+
 $runForm->addItem((new CTag('button', true, _('Run')))->addClass('snmp-btn')->setAttribute('type', 'submit'));
 
-$top->addItem((new CSpan(_('Walk OID')))->addClass('snmp-field-label'));
+$top->addItem((new CSpan(_('Walk Configuration')))->addClass('snmp-field-label'));
 $top->addItem($runForm);
 
 $content->addItem($top);
@@ -329,6 +365,10 @@ if ($walkResult !== null) {
                     ->setAttribute('id', 'snmp-walk-raw-data')
             );
         }
+    } else {
+        $errorMessage = $walkResult['message'] ?? _('Unknown error');
+        $errorDiv = (new CDiv($errorMessage))->addClass('snmp-walk-error-msg');
+        $resultBlock->addItem($errorDiv);
     }
 
     $content->addItem($resultBlock);
@@ -1121,11 +1161,11 @@ $content->addItem(new CJsScript('<script>
 })();
 </script>'));
 
-$footer = new CDiv('
-	<div style="text-align:center; padding: 15px; font-size: 12px; opacity: 0.5; margin-top: 10px; font-weight: bold;">
-		&copy; 2006-2026 by <a href="https://georgeofilho.github.io" target="_blank">George Filho - SuporTI Soluções Técnicas</a>. All rights reserved.
-	</div>
-');
+$footer = (new CDiv([
+	'© 2006-2026 by ',
+	(new CLink('George Filho - SuporTI Soluções Técnicas', 'https://georgeofilho.github.io'))->setAttribute('target', '_blank'),
+	'. All rights reserved.'
+]))->setAttribute('style', 'text-align: center; padding: 15px; font-size: 12px; opacity: 0.5; margin-top: 10px; font-weight: bold; width: 100%; align-self: center;');
 $content->addItem($footer);
 
 ViewRenderer::render($pageTitle, null, $content);

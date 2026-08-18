@@ -698,10 +698,21 @@
 }
 
 .snmp-run-form {
-    display: grid;
-    grid-template-columns: minmax(260px, 1fr) auto;
+    display: flex;
     gap: 10px;
     align-items: center;
+}
+.snmp-run-form > .snmp-input[name="walk_oid"],
+.snmp-run-form > .snmp-input[name="test_oid"] {
+    flex: 1;
+}
+.snmp-run-form > .snmp-input[name="custom_community"] {
+    width: 200px;
+    flex: 0 0 auto;
+}
+.snmp-run-form > .snmp-btn {
+    flex: 0 0 auto;
+    padding: 0 30px;
 }
 
 .snmp-profile {
@@ -1255,4 +1266,24 @@
     .snmp-run-form {
         grid-template-columns: 1fr;
     }
+}
+
+.snmp-walk-error-msg {
+    padding: 20px;
+    color: #e32929;
+    background: #ffebeb;
+    border-radius: 6px;
+    margin-top: 15px;
+    font-family: monospace;
+    white-space: pre-wrap;
+}
+
+.snmp-warning-msg {
+    background: #fff3cd;
+    color: #856404;
+    padding: 10px 15px;
+    border-radius: 6px;
+    border: 1px solid #ffeeba;
+    margin-bottom: 10px;
+    font-weight: 500;
 }

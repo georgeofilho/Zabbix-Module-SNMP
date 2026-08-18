@@ -82,7 +82,16 @@ class Snmp extends CController {
         }
 
         $hosts = $this->getHostsByGroup($groupid);
-        if ($hostid === '' && !empty($hosts)) {
+
+        $hostExists = false;
+        foreach ($hosts as $h) {
+            if ((string)$h['hostid'] === $hostid) {
+                $hostExists = true;
+                break;
+            }
+        }
+
+        if (!$hostExists && !empty($hosts)) {
             $hostid = (string) $hosts[0]['hostid'];
         }
 
@@ -168,6 +177,7 @@ class Snmp extends CController {
         try {
             $hosts = API::Host()->get([
                 'output' => ['hostid', 'name', 'host'],
+                'selectInterfaces' => ['type'],
                 'groupids' => [$groupid],
                 'sortfield' => 'name',
                 'sortorder' => 'ASC'
@@ -177,37 +187,31 @@ class Snmp extends CController {
                 return [];
             }
 
-            $hostids = [];
+            $enrichedHosts = [];
             foreach ($hosts as $host) {
-                if (isset($host['hostid']) && $host['hostid'] !== '') {
-                    $hostids[] = (string) $host['hostid'];
+                $hid = (string) ($host['hostid'] ?? '');
+                if ($hid !== '') {
+                    $hasSnmp = false;
+                    $hasAgent = false;
+                    
+                    if (isset($host['interfaces']) && is_array($host['interfaces'])) {
+                        foreach ($host['interfaces'] as $iface) {
+                            $type = (int) ($iface['type'] ?? 0);
+                            if ($type === 2) {
+                                $hasSnmp = true;
+                            } elseif ($type === 1) {
+                                $hasAgent = true;
+                            }
+                        }
+                    }
+                    
+                    $host['has_snmp'] = $hasSnmp;
+                    $host['has_agent'] = $hasAgent;
+                    $enrichedHosts[] = $host;
                 }
             }
 
-            if (empty($hostids)) {
-                return [];
-            }
-
-            $interfaces = API::HostInterface()->get([
-                'output' => ['hostid'],
-                'hostids' => $hostids,
-                'filter' => ['type' => 2]
-            ]);
-
-            if (!is_array($interfaces) || empty($interfaces)) {
-                return [];
-            }
-
-            $snmpHostids = [];
-            foreach ($interfaces as $iface) {
-                if (isset($iface['hostid'])) {
-                    $snmpHostids[(string) $iface['hostid']] = true;
-                }
-            }
-
-            return array_values(array_filter($hosts, static function (array $host) use ($snmpHostids): bool {
-                return isset($snmpHostids[(string) ($host['hostid'] ?? '')]);
-            }));
+            return $enrichedHosts;
         } catch (\Throwable $e) {
             return [];
         }
