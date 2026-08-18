@@ -1,14 +1,12 @@
 <?php
 
-require_once dirname(__DIR__) . '/lib/LanguageManager.php';
 require_once dirname(__DIR__) . '/lib/MibRepository.php';
 require_once dirname(__DIR__) . '/lib/ViewRenderer.php';
 
-use Modules\ZabbixSnmp\Lib\LanguageManager;
 use Modules\ZabbixSnmp\Lib\MibRepository;
 use Modules\ZabbixSnmp\Lib\ViewRenderer;
 
-$pageTitle = $data['title'] ?? LanguageManager::t('Zabbix Walk');
+$pageTitle = $data['title'] ?? _('Zabbix Walk');
 $groupid = $data['groupid'] ?? '';
 $hostid = $data['hostid'] ?? '';
 $hostGroups = $data['host_groups'] ?? [];
@@ -80,7 +78,7 @@ $content = (new CDiv())->addClass('snmp-walk-page');
 
 $top = (new CDiv())->addClass('snmp-top');
 
-$top->addItem((new CTag('h2', true, LanguageManager::t('SNMP Connection Test')))->addClass('snmp-test-title'));
+$top->addItem((new CTag('h2', true, _('SNMP Connection Test')))->addClass('snmp-test-title'));
 
 $filterForm = new CTag('form', true);
 $filterForm->setAttribute('method', 'get');
@@ -89,7 +87,7 @@ $filterForm->addItem((new CTag('input'))->setAttribute('type', 'hidden')->setAtt
 $filterForm->addClass('snmp-form-row');
 
 $groupField = (new CDiv())->addClass('snmp-field');
-$groupField->addItem((new CSpan(LanguageManager::t('Host Group')))->addClass('snmp-field-label'));
+$groupField->addItem((new CSpan(_('Host Group')))->addClass('snmp-field-label'));
 $groupSelect = (new CTag('select', true))
     ->addClass('snmp-select')
     ->setAttribute('name', 'groupid')
@@ -106,7 +104,7 @@ $groupField->addItem($groupSelect);
 $filterForm->addItem($groupField);
 
 $hostField = (new CDiv())->addClass('snmp-field');
-$hostField->addItem((new CSpan(LanguageManager::t('Host')))->addClass('snmp-field-label'));
+$hostField->addItem((new CSpan(_('Host')))->addClass('snmp-field-label'));
 $hostSelect = (new CTag('select', true))
     ->addClass('snmp-select')
     ->setAttribute('name', 'hostid')
@@ -114,7 +112,7 @@ $hostSelect = (new CTag('select', true))
 
 if (empty($hosts)) {
     $hostSelect->addItem(
-        (new CTag('option', true, LanguageManager::t('No SNMP hosts in selected group')))
+        (new CTag('option', true, _('No SNMP hosts in selected group')))
             ->setAttribute('value', '')
             ->setAttribute('selected', 'selected')
     );
@@ -135,14 +133,14 @@ $top->addItem($filterForm);
 
 if (!empty($hostConnection)) {
     $profile = (new CDiv())->addClass('snmp-profile');
-    $profile->addItem((new CDiv(LanguageManager::t('Host') . ': ' . ($hostConnection['host_name'] ?? '-')))->addClass('snmp-profile-item'));
-    $profile->addItem((new CDiv(LanguageManager::t('Address') . ': ' . (($hostConnection['address'] ?? '-') . ':' . ($hostConnection['port'] ?? '161'))))->addClass('snmp-profile-item'));
-    $profile->addItem((new CDiv(LanguageManager::t('Version') . ': ' . ($hostConnection['version'] ?? '-')))->addClass('snmp-profile-item'));
+    $profile->addItem((new CDiv(_('Host') . ': ' . ($hostConnection['host_name'] ?? '-')))->addClass('snmp-profile-item'));
+    $profile->addItem((new CDiv(_('Address') . ': ' . (($hostConnection['address'] ?? '-') . ':' . ($hostConnection['port'] ?? '161'))))->addClass('snmp-profile-item'));
+    $profile->addItem((new CDiv(_('Version') . ': ' . ($hostConnection['version'] ?? '-')))->addClass('snmp-profile-item'));
 
     if (($hostConnection['version'] ?? '') === '3') {
-        $profile->addItem((new CDiv(LanguageManager::t('Security Name') . ': ' . ($hostConnection['securityname'] ?? '-')))->addClass('snmp-profile-item'));
+        $profile->addItem((new CDiv(_('Security Name') . ': ' . ($hostConnection['securityname'] ?? '-')))->addClass('snmp-profile-item'));
     } else {
-        $profile->addItem((new CDiv(LanguageManager::t('Community') . ': ' . ($hostConnection['community'] ?? '-')))->addClass('snmp-profile-item'));
+        $profile->addItem((new CDiv(_('Community') . ': ' . ($hostConnection['community'] ?? '-')))->addClass('snmp-profile-item'));
     }
 
     $top->addItem($profile);
@@ -162,11 +160,11 @@ $oidInput = (new CTag('input'))
     ->setAttribute('type', 'text')
     ->setAttribute('name', 'walk_oid')
     ->setAttribute('value', (string) $walkOid)
-    ->setAttribute('placeholder', LanguageManager::t('Enter OID to walk, e.g. 1.3.6.1.2.1'));
+    ->setAttribute('placeholder', _('Enter OID to walk, e.g. 1.3.6.1.2.1'));
 $runForm->addItem($oidInput);
-$runForm->addItem((new CTag('button', true, LanguageManager::t('Run')))->addClass('snmp-btn')->setAttribute('type', 'submit'));
+$runForm->addItem((new CTag('button', true, _('Run')))->addClass('snmp-btn')->setAttribute('type', 'submit'));
 
-$top->addItem((new CSpan(LanguageManager::t('Walk OID')))->addClass('snmp-field-label'));
+$top->addItem((new CSpan(_('Walk OID')))->addClass('snmp-field-label'));
 $top->addItem($runForm);
 
 $content->addItem($top);
@@ -184,17 +182,17 @@ if ($walkResult !== null) {
     $resultBlock = (new CDiv())->addClass('snmp-walk-result');
 
     $head = (new CDiv())->addClass('snmp-result-head');
-    $head->addItem((new CTag('h2', true, LanguageManager::t('SNMP Walk Results')))->addClass('snmp-result-title'));
+    $head->addItem((new CTag('h2', true, _('SNMP Walk Results')))->addClass('snmp-result-title'));
 
     $headRight = (new CDiv())->addClass('snmp-result-head-right');
     $headRight->addItem(
-        (new CDiv($isOk ? LanguageManager::t('Success') : LanguageManager::t('Failed')))
+        (new CDiv($isOk ? _('Success') : _('Failed')))
             ->addClass('snmp-result-badge')
             ->addClass($isOk ? 'snmp-success' : 'snmp-notice')
     );
     if ($rawData !== '') {
         $headRight->addItem(
-            (new CTag('button', true, LanguageManager::t('View Raw Data')))
+            (new CTag('button', true, _('View Raw Data')))
                 ->addClass('snmp-result-rawbtn js-walk-view-raw')
                 ->setAttribute('type', 'button')
         );
@@ -227,13 +225,13 @@ if ($walkResult !== null) {
             );
             $toolbarActions = (new CDiv())->addClass('snmp-walk-toolbar-actions');
             $toolbarActions->addItem(
-                (new CTag('button', true, LanguageManager::t('Clear selection')))
+                (new CTag('button', true, _('Clear selection')))
                     ->addClass('snmp-walk-toolbar-btn snmp-walk-toolbar-clear')
                     ->setAttribute('type', 'button')
                     ->setAttribute('id', 'snmp-walk-clear-selection')
             );
             $toolbarActions->addItem(
-                (new CTag('button', true, LanguageManager::t('Create Template')))
+                (new CTag('button', true, _('Create Template')))
                     ->addClass('snmp-walk-toolbar-btn snmp-walk-toolbar-create')
                     ->setAttribute('type', 'button')
                     ->setAttribute('id', 'snmp-create-template-btn')
@@ -255,18 +253,18 @@ if ($walkResult !== null) {
                 ->addClass('snmp-walk-checkbox')
                 ->setAttribute('type', 'checkbox')
                 ->setAttribute('id', 'snmp-walk-select-all')
-                ->setAttribute('title', LanguageManager::t('Select all'))
+                ->setAttribute('title', _('Select all'))
         );
         $headerRow->addItem($selectTh);
         foreach ([
-            LanguageManager::t('No.'),
-            LanguageManager::t('OID'),
-            LanguageManager::t('Resolved OID'),
-            LanguageManager::t('MIB File'),
-            LanguageManager::t('Module'),
-            LanguageManager::t('Data Type'),
-            LanguageManager::t('Value'),
-            LanguageManager::t('Action')
+            _('No.'),
+            _('OID'),
+            _('Resolved OID'),
+            _('MIB File'),
+            _('Module'),
+            _('Data Type'),
+            _('Value'),
+            _('Action')
         ] as $header) {
             $headerRow->addItem(new CTag('th', true, $header));
         }
@@ -276,7 +274,7 @@ if ($walkResult !== null) {
         $tbody = (new CTag('tbody', true))->setAttribute('id', 'snmp-walk-tbody');
         if (empty($walkTableRows)) {
             $row = new CTag('tr', true);
-            $emptyCell = new CTag('td', true, LanguageManager::t('No walk results'));
+            $emptyCell = new CTag('td', true, _('No walk results'));
             $emptyCell->setAttribute('colspan', '9');
             $row->addItem($emptyCell);
             $tbody->addItem($row);
@@ -290,13 +288,13 @@ if ($walkResult !== null) {
             $pager->addItem((new CDiv())->addClass('snmp-walk-pager-left')->setAttribute('id', 'snmp-walk-pager-info'));
             $pagerRight = (new CDiv())->addClass('snmp-walk-pager-right');
             $pagerRight->addItem(
-                (new CTag('button', true, LanguageManager::t('Previous')))
+                (new CTag('button', true, _('Previous')))
                     ->addClass('snmp-walk-pager-btn')
                     ->setAttribute('type', 'button')
                     ->setAttribute('id', 'snmp-walk-prev')
             );
             $pagerRight->addItem(
-                (new CTag('button', true, LanguageManager::t('Next')))
+                (new CTag('button', true, _('Next')))
                     ->addClass('snmp-walk-pager-btn')
                     ->setAttribute('type', 'button')
                     ->setAttribute('id', 'snmp-walk-next')
@@ -310,7 +308,7 @@ if ($walkResult !== null) {
                 }
                 $pageSizeSelect->addItem($option);
             }
-            $pagerRight->addItem((new CSpan(LanguageManager::t('Per page')))->addClass('snmp-field-label'));
+            $pagerRight->addItem((new CSpan(_('Per page')))->addClass('snmp-field-label'));
             $pagerRight->addItem($pageSizeSelect);
             $pager->addItem($pagerRight);
             $resultBlock->addItem($pager);
@@ -339,15 +337,15 @@ if ($walkResult !== null) {
 $rawModal = (new CDiv())->addClass('snmp-modal')->setAttribute('id', 'snmp-walk-raw-modal');
 $rawModalCard = (new CDiv())->addClass('snmp-modal-card');
 $rawModalHead = (new CDiv())->addClass('snmp-modal-head');
-$rawModalHead->addItem((new CTag('h3', true, LanguageManager::t('Raw Data')))->addClass('snmp-modal-title'));
-$rawModalHead->addItem((new CTag('button', true, LanguageManager::t('Close')))->addClass('snmp-modal-close')->setAttribute('type', 'button')->setAttribute('id', 'snmp-walk-raw-close'));
+$rawModalHead->addItem((new CTag('h3', true, _('Raw Data')))->addClass('snmp-modal-title'));
+$rawModalHead->addItem((new CTag('button', true, _('Close')))->addClass('snmp-modal-close')->setAttribute('type', 'button')->setAttribute('id', 'snmp-walk-raw-close'));
 $rawModalCard->addItem($rawModalHead);
 $rawModalCard->addItem((new CTag('pre', true, ''))->addClass('snmp-modal-pre')->setAttribute('id', 'snmp-walk-raw-content'));
 $rawModal->addItem($rawModalCard);
 $content->addItem($rawModal);
 
 $createPopover = (new CDiv())->addClass('snmp-create-popover')->setAttribute('id', 'snmp-create-popover');
-$createPopover->addItem((new CTag('label', true, LanguageManager::t('Item Name')))->addClass('snmp-create-popover-label')->setAttribute('for', 'snmp-create-name-input'));
+$createPopover->addItem((new CTag('label', true, _('Item Name')))->addClass('snmp-create-popover-label')->setAttribute('for', 'snmp-create-name-input'));
 $createPopover->addItem(
     (new CTag('input'))
         ->addClass('snmp-create-popover-input')
@@ -355,8 +353,8 @@ $createPopover->addItem(
         ->setAttribute('id', 'snmp-create-name-input')
 );
 $popoverActions = (new CDiv())->addClass('snmp-create-popover-actions');
-$popoverActions->addItem((new CTag('button', true, LanguageManager::t('Cancel')))->addClass('snmp-create-popover-btn snmp-create-popover-cancel')->setAttribute('type', 'button')->setAttribute('id', 'snmp-create-cancel'));
-$popoverActions->addItem((new CTag('button', true, LanguageManager::t('Confirm')))->addClass('snmp-create-popover-btn snmp-create-popover-confirm')->setAttribute('type', 'button')->setAttribute('id', 'snmp-create-confirm'));
+$popoverActions->addItem((new CTag('button', true, _('Cancel')))->addClass('snmp-create-popover-btn snmp-create-popover-cancel')->setAttribute('type', 'button')->setAttribute('id', 'snmp-create-cancel'));
+$popoverActions->addItem((new CTag('button', true, _('Confirm')))->addClass('snmp-create-popover-btn snmp-create-popover-confirm')->setAttribute('type', 'button')->setAttribute('id', 'snmp-create-confirm'));
 $createPopover->addItem($popoverActions);
 $content->addItem($createPopover);
 
@@ -364,33 +362,33 @@ $tplModal = (new CDiv())->addClass('snmp-modal')->setAttribute('id', 'snmp-templ
 $tplCard = (new CDiv())->addClass('snmp-modal-card snmp-template-card');
 
 $tplHead = (new CDiv())->addClass('snmp-modal-head');
-$tplHead->addItem((new CTag('h3', true, LanguageManager::t('Create Template')))->addClass('snmp-modal-title'));
-$tplHead->addItem((new CTag('button', true, LanguageManager::t('Close')))->addClass('snmp-modal-close')->setAttribute('type', 'button')->setAttribute('id', 'snmp-template-close'));
+$tplHead->addItem((new CTag('h3', true, _('Create Template')))->addClass('snmp-modal-title'));
+$tplHead->addItem((new CTag('button', true, _('Close')))->addClass('snmp-modal-close')->setAttribute('type', 'button')->setAttribute('id', 'snmp-template-close'));
 $tplCard->addItem($tplHead);
 
 $tplBody = (new CDiv())->addClass('snmp-template-body');
 
-$tplBody->addItem((new CTag('label', true, LanguageManager::t('Template Name')))->addClass('snmp-template-label')->setAttribute('for', 'snmp-template-name'));
+$tplBody->addItem((new CTag('label', true, _('Template Name')))->addClass('snmp-template-label')->setAttribute('for', 'snmp-template-name'));
 $tplBody->addItem(
     (new CTag('input'))
         ->addClass('snmp-template-input')
         ->setAttribute('type', 'text')
         ->setAttribute('id', 'snmp-template-name')
-        ->setAttribute('placeholder', LanguageManager::t('Enter template name'))
+        ->setAttribute('placeholder', _('Enter template name'))
         ->setAttribute('pattern', '[a-zA-Z0-9._-]+')
         ->setAttribute('autocomplete', 'off')
 );
-$tplBody->addItem((new CDiv(LanguageManager::t('Template name hint')))->addClass('snmp-template-hint'));
+$tplBody->addItem((new CDiv(_('Template name hint')))->addClass('snmp-template-hint'));
 $tplBody->addItem((new CDiv(''))->addClass('snmp-template-error')->setAttribute('id', 'snmp-template-name-error'));
 
-$tplBody->addItem((new CTag('label', true, LanguageManager::t('Template Group')))->addClass('snmp-template-label')->setAttribute('for', 'snmp-template-group'));
+$tplBody->addItem((new CTag('label', true, _('Template Group')))->addClass('snmp-template-label')->setAttribute('for', 'snmp-template-group'));
 $tplBody->addItem(
     (new CTag('input'))
         ->addClass('snmp-template-input')
         ->setAttribute('type', 'text')
         ->setAttribute('id', 'snmp-template-group')
         ->setAttribute('list', 'snmp-template-group-list')
-        ->setAttribute('placeholder', LanguageManager::t('Enter template group'))
+        ->setAttribute('placeholder', _('Enter template group'))
 );
 $tplDatalist = (new CTag('datalist', true))->setAttribute('id', 'snmp-template-group-list');
 foreach ($templateGroups as $tplGroup) {
@@ -403,7 +401,7 @@ foreach ($templateGroups as $tplGroup) {
 $tplBody->addItem($tplDatalist);
 
 $tplItemsHead = (new CDiv())->addClass('snmp-template-items-head');
-$tplItemsHead->addItem(new CSpan(LanguageManager::t('Selected items')));
+$tplItemsHead->addItem(new CSpan(_('Selected items')));
 $tplItemsHead->addItem((new CSpan('0'))->addClass('snmp-template-count')->setAttribute('id', 'snmp-template-count'));
 $tplBody->addItem($tplItemsHead);
 $tplBody->addItem((new CDiv())->addClass('snmp-template-items')->setAttribute('id', 'snmp-template-items'));
@@ -411,8 +409,8 @@ $tplBody->addItem((new CDiv())->addClass('snmp-template-items')->setAttribute('i
 $tplCard->addItem($tplBody);
 
 $tplFoot = (new CDiv())->addClass('snmp-template-foot');
-$tplFoot->addItem((new CTag('button', true, LanguageManager::t('Cancel')))->addClass('snmp-create-popover-btn snmp-create-popover-cancel')->setAttribute('type', 'button')->setAttribute('id', 'snmp-template-cancel'));
-$tplFoot->addItem((new CTag('button', true, LanguageManager::t('Confirm')))->addClass('snmp-create-popover-btn snmp-create-popover-confirm')->setAttribute('type', 'button')->setAttribute('id', 'snmp-template-confirm'));
+$tplFoot->addItem((new CTag('button', true, _('Cancel')))->addClass('snmp-create-popover-btn snmp-create-popover-cancel')->setAttribute('type', 'button')->setAttribute('id', 'snmp-template-cancel'));
+$tplFoot->addItem((new CTag('button', true, _('Confirm')))->addClass('snmp-create-popover-btn snmp-create-popover-confirm')->setAttribute('type', 'button')->setAttribute('id', 'snmp-template-confirm'));
 $tplCard->addItem($tplFoot);
 
 $tplModal->addItem($tplCard);
@@ -425,15 +423,15 @@ $content->addItem(new CJsScript('<script>
     var rawModal = document.getElementById("snmp-walk-raw-modal");
     var rawContent = document.getElementById("snmp-walk-raw-content");
     var rawClose = document.getElementById("snmp-walk-raw-close");
-    var copiedLabel = ' . json_encode(LanguageManager::t('Copied')) . ';
+    var copiedLabel = ' . json_encode(_('Copied')) . ';
     var currentHostid = ' . json_encode((string) $hostid) . ';
     var createPopover = document.getElementById("snmp-create-popover");
     var createNameInput = document.getElementById("snmp-create-name-input");
     var createConfirmBtn = document.getElementById("snmp-create-confirm");
     var createCancelBtn = document.getElementById("snmp-create-cancel");
-    var creatingLabel = ' . json_encode(LanguageManager::t('Creating...')) . ';
-    var createdLabel = ' . json_encode(LanguageManager::t('Created')) . ';
-    var selectHostLabel = ' . json_encode(LanguageManager::t('Please select a host first.')) . ';
+    var creatingLabel = ' . json_encode(_('Creating...')) . ';
+    var createdLabel = ' . json_encode(_('Created')) . ';
+    var selectHostLabel = ' . json_encode(_('Please select a host first.')) . ';
     var pendingCreateBtn = null;
     var walkRowsDataEl = document.getElementById("snmp-walk-rows-data");
     var walkRawDataEl = document.getElementById("snmp-walk-raw-data");
@@ -461,17 +459,17 @@ $content->addItem(new CJsScript('<script>
     var selectedRows = {};
     var selectedCount = 0;
     var walkLabels = {
-        copyCommand: ' . json_encode(LanguageManager::t('Copy Command')) . ',
-        copyOid: ' . json_encode(LanguageManager::t('Copy OID')) . ',
-        createItem: ' . json_encode(LanguageManager::t('Create Item')) . ',
-        showing: ' . json_encode(LanguageManager::t('Showing %d-%d of %d')) . ',
-        selected: ' . json_encode(LanguageManager::t('Selected %d items')) . ',
-        noSelection: ' . json_encode(LanguageManager::t('No items selected.')) . ',
-        enterName: ' . json_encode(LanguageManager::t('Please enter a template name.')) . ',
-        enterGroup: ' . json_encode(LanguageManager::t('Please enter a template group.')) . ',
-        creatingTpl: ' . json_encode(LanguageManager::t('Creating template...')) . ',
-        createTpl: ' . json_encode(LanguageManager::t('Create Template')) . ',
-        invalidName: ' . json_encode(LanguageManager::t('Invalid template name.')) . '
+        copyCommand: ' . json_encode(_('Copy Command')) . ',
+        copyOid: ' . json_encode(_('Copy OID')) . ',
+        createItem: ' . json_encode(_('Create Item')) . ',
+        showing: ' . json_encode(_('Showing %d-%d of %d')) . ',
+        selected: ' . json_encode(_('Selected %d items')) . ',
+        noSelection: ' . json_encode(_('No items selected.')) . ',
+        enterName: ' . json_encode(_('Please enter a template name.')) . ',
+        enterGroup: ' . json_encode(_('Please enter a template group.')) . ',
+        creatingTpl: ' . json_encode(_('Creating template...')) . ',
+        createTpl: ' . json_encode(_('Create Template')) . ',
+        invalidName: ' . json_encode(_('Invalid template name.')) . '
     };
 
     var templateNamePattern = /^[a-zA-Z0-9._-]+$/;

@@ -1,12 +1,10 @@
 <?php
 
-require_once dirname(__DIR__) . '/lib/LanguageManager.php';
 require_once dirname(__DIR__) . '/lib/ViewRenderer.php';
 
-use Modules\ZabbixSnmp\Lib\LanguageManager;
 use Modules\ZabbixSnmp\Lib\ViewRenderer;
 
-$pageTitle = $data['title'] ?? LanguageManager::t('Zabbix Mibs');
+$pageTitle = $data['title'] ?? _('Zabbix Mibs');
 $directories = $data['directories'] ?? [];
 $files = $data['files'] ?? [];
 $selectedDirectory = $data['selected_directory'] ?? '';
@@ -142,10 +140,10 @@ $directorySelect = (new CTag('select', true))
     ->setAttribute('name', 'directory')
     ->setAttribute('onchange', 'this.form.submit()');
 if (empty($directories)) {
-    $directorySelect->addItem((new CTag('option', true, LanguageManager::t('No directories with MIB files found.')))->setAttribute('value', ''));
+    $directorySelect->addItem((new CTag('option', true, _('No directories with MIB files found.')))->setAttribute('value', ''));
 } else {
     foreach ($directories as $directory) {
-        $label = ($directory['path'] ?? '') . ' (' . (string) ($directory['file_count'] ?? 0) . ' ' . LanguageManager::t('files') . ')';
+        $label = ($directory['path'] ?? '') . ' (' . (string) ($directory['file_count'] ?? 0) . ' ' . _('files') . ')';
         $option = (new CTag('option', true, htmlspecialchars($label, ENT_QUOTES, 'UTF-8')))
             ->setAttribute('value', $directory['path']);
         if ($directory['path'] === $selectedDirectory) {
@@ -161,7 +159,7 @@ $fileSelect = (new CTag('select', true))
     ->setAttribute('name', 'file')
     ->setAttribute('onchange', 'this.form.submit()');
 if (empty($files)) {
-    $fileSelect->addItem((new CTag('option', true, LanguageManager::t('No MIB files found in this directory.')))->setAttribute('value', ''));
+    $fileSelect->addItem((new CTag('option', true, _('No MIB files found in this directory.')))->setAttribute('value', ''));
 } else {
     foreach ($files as $file) {
         $option = (new CTag('option', true, htmlspecialchars((string) ($file['name'] ?? ''), ENT_QUOTES, 'UTF-8')))
@@ -194,7 +192,7 @@ $hostSelect = (new CTag('select', true))
     ->setAttribute('onchange', 'this.form.submit()');
 if (empty($hosts)) {
     $hostSelect->addItem(
-        (new CTag('option', true, LanguageManager::t('No SNMP hosts in selected group')))
+        (new CTag('option', true, _('No SNMP hosts in selected group')))
             ->setAttribute('value', '')
             ->setAttribute('selected', 'selected')
     );
@@ -229,7 +227,7 @@ if (empty($hosts)) {
 $topForm->addItem($hostSelect);
 
 $topForm->addItem(
-    (new CTag('button', true, LanguageManager::t('View Source')))
+    (new CTag('button', true, _('View Source')))
         ->addClass('snmp-btn snmp-btn-outline js-view-source')
         ->setAttribute('type', 'button')
         ->setAttribute('data-file', $selectedFilePath)
@@ -241,29 +239,29 @@ $topForm->addItem(
 $top->addItem($topForm);
 
 $profile = (new CDiv())->addClass('snmp-profile');
-$profile->addItem((new CTag('h3', true, LanguageManager::t('Current Host SNMP Profile')))->addClass('snmp-profile-title'));
+$profile->addItem((new CTag('h3', true, _('Current Host SNMP Profile')))->addClass('snmp-profile-title'));
 
 if (!empty($hostConnection)) {
     $profileRows = [
-        LanguageManager::t('Host') . ': ' . ($hostConnection['host_name'] ?? '-'),
-        LanguageManager::t('Address') . ': ' . (($hostConnection['address'] ?? '-') . ':' . ($hostConnection['port'] ?? '161')),
-        LanguageManager::t('Version') . ': ' . ($hostConnection['version'] ?? '-')
+        _('Host') . ': ' . ($hostConnection['host_name'] ?? '-'),
+        _('Address') . ': ' . (($hostConnection['address'] ?? '-') . ':' . ($hostConnection['port'] ?? '161')),
+        _('Version') . ': ' . ($hostConnection['version'] ?? '-')
     ];
 
     if (($hostConnection['version'] ?? '') === '3') {
-        $profileRows[] = LanguageManager::t('Security Name') . ': ' . ($hostConnection['securityname'] ?? '-');
-        $profileRows[] = LanguageManager::t('Security Level') . ': ' . ($hostConnection['securitylevel'] ?? '-');
-        $profileRows[] = LanguageManager::t('Auth Protocol') . ': ' . ($hostConnection['authprotocol'] ?? '-');
-        $profileRows[] = LanguageManager::t('Priv Protocol') . ': ' . ($hostConnection['privprotocol'] ?? '-');
+        $profileRows[] = _('Security Name') . ': ' . ($hostConnection['securityname'] ?? '-');
+        $profileRows[] = _('Security Level') . ': ' . ($hostConnection['securitylevel'] ?? '-');
+        $profileRows[] = _('Auth Protocol') . ': ' . ($hostConnection['authprotocol'] ?? '-');
+        $profileRows[] = _('Priv Protocol') . ': ' . ($hostConnection['privprotocol'] ?? '-');
     } else {
-        $profileRows[] = LanguageManager::t('Community') . ': ' . ($hostConnection['community'] ?? '-');
+        $profileRows[] = _('Community') . ': ' . ($hostConnection['community'] ?? '-');
     }
 
     foreach ($profileRows as $rowText) {
         $profile->addItem((new CDiv($rowText))->addClass('snmp-profile-item'));
     }
 } else {
-    $profile->addItem((new CDiv(LanguageManager::t('No SNMP interface found on this host.')))->addClass('snmp-profile-item'));
+    $profile->addItem((new CDiv(_('No SNMP interface found on this host.')))->addClass('snmp-profile-item'));
 }
 $top->addItem($profile);
 $content->addItem($top);
@@ -273,11 +271,11 @@ $layout = (new CDiv())->addClass('snmp-layout');
 $rightPanel = (new CDiv())->addClass('snmp-objects-section');
 $rightPanelTitleWrap = (new CDiv())->addClass('snmp-panel-title-wrap');
 $rightPanelTitle = (new CDiv())->addClass('snmp-panel-title-block');
-$rightPanelTitle->addItem((new CTag('h2', true, LanguageManager::t('SNMP Objects')))->addClass('snmp-panel-title'));
+$rightPanelTitle->addItem((new CTag('h2', true, _('SNMP Objects')))->addClass('snmp-panel-title'));
 $rightPanelTitleWrap->addItem($rightPanelTitle);
 $rightPanelTitleWrap->addItem(
     (new CDiv())->addClass('snmp-panel-actions')->addItem(
-        (new CTag('button', true, LanguageManager::t('Fullscreen')))
+        (new CTag('button', true, _('Fullscreen')))
             ->addClass('snmp-panel-btn js-snmp-objects-fullscreen')
             ->setAttribute('type', 'button')
     )
@@ -290,25 +288,25 @@ if ($testResult !== null) {
 }
 
 if ($selectedMissing) {
-    $right->addItem((new CDiv(LanguageManager::t('The selected MIB file is unavailable.')))->addClass('snmp-notice'));
+    $right->addItem((new CDiv(_('The selected MIB file is unavailable.')))->addClass('snmp-notice'));
 }
 
 if ($testResult !== null) {
     $resultClass = !empty($testResult['ok']) ? 'snmp-success' : 'snmp-notice';
-    $resultTitle = !empty($testResult['ok']) ? LanguageManager::t('SNMP Test Success') : LanguageManager::t('SNMP Test Failed');
+    $resultTitle = !empty($testResult['ok']) ? _('SNMP Test Success') : _('SNMP Test Failed');
     $resultCard = (new CDiv())->addClass('snmp-test-result-card')->addClass($resultClass);
 
     $resultHead = (new CDiv())->addClass('snmp-test-result-head');
     $resultHead->addItem((new CTag('h3', true, $resultTitle))->addClass('snmp-test-result-title'));
-    $resultHead->addItem((new CDiv(!empty($testResult['ok']) ? LanguageManager::t('Success') : LanguageManager::t('Failed')))->addClass('snmp-test-result-badge')->addClass($resultClass));
+    $resultHead->addItem((new CDiv(!empty($testResult['ok']) ? _('Success') : _('Failed')))->addClass('snmp-test-result-badge')->addClass($resultClass));
     $resultCard->addItem($resultHead);
 
     $resultGrid = (new CDiv())->addClass('snmp-test-result-grid');
     $resultRows = [
-        ['label' => LanguageManager::t('Name'), 'value' => $testResult['symbol'] ?? '-', 'is_result' => false],
-        ['label' => LanguageManager::t('OID'), 'value' => $testResult['oid'] ?? '-', 'is_result' => false],
-        ['label' => LanguageManager::t('Resolved OID'), 'value' => $testResult['resolved_oid'] ?? '-', 'is_result' => false],
-        ['label' => LanguageManager::t('Result'), 'value' => $testResult['message'] ?? '-', 'is_result' => true]
+        ['label' => _('Name'), 'value' => $testResult['symbol'] ?? '-', 'is_result' => false],
+        ['label' => _('OID'), 'value' => $testResult['oid'] ?? '-', 'is_result' => false],
+        ['label' => _('Resolved OID'), 'value' => $testResult['resolved_oid'] ?? '-', 'is_result' => false],
+        ['label' => _('Result'), 'value' => $testResult['message'] ?? '-', 'is_result' => true]
     ];
 
     foreach ($resultRows as $resultRow) {
@@ -340,13 +338,13 @@ if ($selectedFile !== null) {
         $thead = new CTag('thead', true);
         $headerRow = new CTag('tr', true);
         foreach ([
-            LanguageManager::t('Name'),
-            LanguageManager::t('Kind'),
-            LanguageManager::t('OID'),
-            LanguageManager::t('Attributes'),
-            LanguageManager::t('Description'),
-            LanguageManager::t('Line'),
-            LanguageManager::t('Action')
+            _('Name'),
+            _('Kind'),
+            _('OID'),
+            _('Attributes'),
+            _('Description'),
+            _('Line'),
+            _('Action')
         ] as $headerIndex => $header) {
             $th = new CTag('th', true, $header);
             if ($headerIndex === 4) {
@@ -373,9 +371,9 @@ if ($selectedFile !== null) {
             $attrCell = new CTag('td', true);
             $attrStack = (new CDiv())->addClass('snmp-cell-stack');
             foreach ([
-                LanguageManager::t('Syntax') => (string) $object['syntax'],
-                LanguageManager::t('Access') => (string) $object['access'],
-                LanguageManager::t('Status') => (string) $object['status']
+                _('Syntax') => (string) $object['syntax'],
+                _('Access') => (string) $object['access'],
+                _('Status') => (string) $object['status']
             ] as $attrLabel => $attrValue) {
                 $attrLine = (new CDiv())->addClass('snmp-cell-meta-line');
                 $attrLine->addItem((new CTag('span', true, $attrLabel . ': '))->addClass('snmp-cell-label'));
@@ -390,12 +388,12 @@ if ($selectedFile !== null) {
 
             $actionCell = new CTag('td', true);
             $actions = (new CDiv())->addClass('snmp-row-actions');
-            $copyButton = (new CTag('button', true, LanguageManager::t('Copy Command')))
+            $copyButton = (new CTag('button', true, _('Copy Command')))
                 ->addClass('snmp-row-test js-copy-snmpcmd')
                 ->setAttribute('type', 'button')
                 ->setAttribute('data-cmd', buildSnmpGetCommand($hostConnection, $object));
             $testLink = new CLink(
-                LanguageManager::t('Test'),
+                _('Test'),
                 buildSnmpUrl([
                     'file' => $selectedFile['path'] ?? '',
                     'test' => 1,
@@ -416,10 +414,10 @@ if ($selectedFile !== null) {
         $tableWrap->addItem($table);
         $right->addItem($tableWrap);
     } else {
-        $right->addItem((new CDiv(LanguageManager::t('No SNMP objects parsed from this file.')))->addClass('snmp-empty'));
+        $right->addItem((new CDiv(_('No SNMP objects parsed from this file.')))->addClass('snmp-empty'));
     }
 } else {
-    $right->addItem((new CDiv(LanguageManager::t('Select a MIB file from the dropdown above.')))->addClass('snmp-empty'));
+    $right->addItem((new CDiv(_('Select a MIB file from the dropdown above.')))->addClass('snmp-empty'));
 }
 
 $rightPanel->addItem($right);
@@ -430,24 +428,24 @@ $content->addItem($layout);
 $modal = (new CDiv())->addClass('snmp-modal')->setAttribute('id', 'snmp-source-modal');
 $modalCard = (new CDiv())->addClass('snmp-modal-card');
 $modalHead = (new CDiv())->addClass('snmp-modal-head');
-$modalHead->addItem((new CTag('h3', true, LanguageManager::t('Source Preview')))->addClass('snmp-modal-title')->setAttribute('id', 'snmp-source-title'));
-$modalHead->addItem((new CTag('button', true, LanguageManager::t('Close')))->addClass('snmp-modal-close')->setAttribute('type', 'button')->setAttribute('id', 'snmp-source-close'));
+$modalHead->addItem((new CTag('h3', true, _('Source Preview')))->addClass('snmp-modal-title')->setAttribute('id', 'snmp-source-title'));
+$modalHead->addItem((new CTag('button', true, _('Close')))->addClass('snmp-modal-close')->setAttribute('type', 'button')->setAttribute('id', 'snmp-source-close'));
 $modalCard->addItem($modalHead);
-$modalCard->addItem((new CTag('pre', true, LanguageManager::t('Loading source...')))->addClass('snmp-modal-pre')->setAttribute('id', 'snmp-source-content'));
+$modalCard->addItem((new CTag('pre', true, _('Loading source...')))->addClass('snmp-modal-pre')->setAttribute('id', 'snmp-source-content'));
 $modal->addItem($modalCard);
 $content->addItem($modal);
 
 $objectsModal = (new CDiv())->addClass('snmp-modal snmp-modal-fullscreen')->setAttribute('id', 'snmp-objects-modal');
 $objectsModalCard = (new CDiv())->addClass('snmp-modal-card');
 $objectsModalHead = (new CDiv())->addClass('snmp-modal-head');
-$objectsModalHead->addItem((new CTag('h3', true, LanguageManager::t('SNMP Objects')))->addClass('snmp-modal-title'));
-$objectsModalHead->addItem((new CTag('button', true, LanguageManager::t('Close')))->addClass('snmp-modal-close')->setAttribute('type', 'button')->setAttribute('id', 'snmp-objects-close'));
+$objectsModalHead->addItem((new CTag('h3', true, _('SNMP Objects')))->addClass('snmp-modal-title'));
+$objectsModalHead->addItem((new CTag('button', true, _('Close')))->addClass('snmp-modal-close')->setAttribute('type', 'button')->setAttribute('id', 'snmp-objects-close'));
 $objectsModalCard->addItem($objectsModalHead);
 $objectsModalCard->addItem((new CDiv())->addClass('snmp-modal-body')->setAttribute('id', 'snmp-objects-modal-body'));
 $objectsModal->addItem($objectsModalCard);
 $content->addItem($objectsModal);
 
-$noSourceAvailableText = json_encode(LanguageManager::t('No source available'));
+$noSourceAvailableText = json_encode(_('No source available'));
 
 $content->addItem(new CJsScript('<script>
 (function() {
@@ -492,7 +490,7 @@ $content->addItem(new CJsScript('<script>
     }
 
     function setSourceLoading() {
-        content.textContent = ' . json_encode(LanguageManager::t('Loading source...')) . ';
+        content.textContent = ' . json_encode(_('Loading source...')) . ';
     }
 
     function setSourceText(text) {
@@ -565,7 +563,7 @@ $content->addItem(new CJsScript('<script>
                 titleSuffix += " (" + symbol + ")";
             }
 
-            title.textContent = ' . json_encode(LanguageManager::t('Source Preview')) . ' + titleSuffix;
+            title.textContent = ' . json_encode(_('Source Preview')) . ' + titleSuffix;
             setSourceLoading();
             openModal();
 
@@ -606,7 +604,7 @@ $content->addItem(new CJsScript('<script>
                 return;
             }
 
-            var copiedLabel = ' . json_encode(LanguageManager::t('Copied')) . ';
+            var copiedLabel = ' . json_encode(_('Copied')) . ';
             var originalLabel = copyBtn.textContent;
             var finishCopy = function() {
                 copyBtn.textContent = copiedLabel;

@@ -5,10 +5,8 @@ namespace Modules\ZabbixSnmp\Actions;
 use CController;
 use API;
 
-require_once dirname(__DIR__) . '/lib/LanguageManager.php';
 require_once dirname(__DIR__) . '/lib/MibRepository.php';
 
-use Modules\ZabbixSnmp\Lib\LanguageManager;
 use Modules\ZabbixSnmp\Lib\MibRepository;
 
 class SnmpTemplateCreate extends CController {
@@ -41,40 +39,40 @@ class SnmpTemplateCreate extends CController {
         $itemsRaw = (string) $this->getInput('items', '');
 
         if ($name === '') {
-            $this->respond(false, LanguageManager::t('Please enter a template name.'));
+            $this->respond(false, _('Please enter a template name.'));
             return;
         }
 
         if (!$this->isValidTemplateName($name)) {
-            $this->respond(false, LanguageManager::t('Invalid template name.'));
+            $this->respond(false, _('Invalid template name.'));
             return;
         }
 
         if ($group === '') {
-            $this->respond(false, LanguageManager::t('Please enter a template group.'));
+            $this->respond(false, _('Please enter a template group.'));
             return;
         }
 
         $items = json_decode($itemsRaw, true);
         if (!is_array($items) || empty($items)) {
-            $this->respond(false, LanguageManager::t('No items selected.'));
+            $this->respond(false, _('No items selected.'));
             return;
         }
 
         $itemsToCreate = $this->buildItems($items);
         if (empty($itemsToCreate)) {
-            $this->respond(false, LanguageManager::t('No items selected.'));
+            $this->respond(false, _('No items selected.'));
             return;
         }
 
         if ($this->templateExists($name)) {
-            $this->respond(false, LanguageManager::t('Failed to create template.') . ' (' . $name . ')');
+            $this->respond(false, _('Failed to create template.') . ' (' . $name . ')');
             return;
         }
 
         $groupid = $this->resolveTemplateGroupId($group);
         if ($groupid === '') {
-            $this->respond(false, LanguageManager::t('Failed to create template.'));
+            $this->respond(false, _('Failed to create template.'));
             return;
         }
 
@@ -84,13 +82,13 @@ class SnmpTemplateCreate extends CController {
                 'groups' => [['groupid' => $groupid]]
             ]);
         } catch (\Throwable $e) {
-            $this->respond(false, LanguageManager::t('Failed to create template.') . ' ' . $e->getMessage());
+            $this->respond(false, _('Failed to create template.') . ' ' . $e->getMessage());
             return;
         }
 
         $templateid = (string) ($created['templateids'][0] ?? '');
         if ($templateid === '') {
-            $this->respond(false, LanguageManager::t('Failed to create template.'));
+            $this->respond(false, _('Failed to create template.'));
             return;
         }
 
@@ -103,18 +101,18 @@ class SnmpTemplateCreate extends CController {
             $result = API::Item()->create($itemsToCreate);
         } catch (\Throwable $e) {
             $this->deleteTemplate($templateid);
-            $this->respond(false, LanguageManager::t('Failed to create template.') . ' ' . $e->getMessage());
+            $this->respond(false, _('Failed to create template.') . ' ' . $e->getMessage());
             return;
         }
 
         if (empty($result['itemids'])) {
             $this->deleteTemplate($templateid);
-            $this->respond(false, LanguageManager::t('Failed to create template.'));
+            $this->respond(false, _('Failed to create template.'));
             return;
         }
 
         $count = count($result['itemids']);
-        $this->respond(true, LanguageManager::t('Template created.') . ' ' . $name . ' (' . $count . ')');
+        $this->respond(true, _('Template created.') . ' ' . $name . ' (' . $count . ')');
     }
 
     private function buildItems(array $items): array {

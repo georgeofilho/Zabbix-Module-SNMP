@@ -6,11 +6,9 @@ use CController;
 use CControllerResponseData;
 use API;
 
-require_once dirname(__DIR__) . '/lib/LanguageManager.php';
 require_once dirname(__DIR__) . '/lib/MibRepository.php';
 require_once dirname(__DIR__) . '/lib/SnmpConnectionMapper.php';
 
-use Modules\ZabbixSnmp\Lib\LanguageManager;
 use Modules\ZabbixSnmp\Lib\MibRepository;
 use Modules\ZabbixSnmp\Lib\SnmpConnectionMapper;
 
@@ -122,7 +120,7 @@ class Snmp extends CController {
         }
 
         $response = new CControllerResponseData([
-            'title' => LanguageManager::t('Zabbix Mibs'),
+            'title' => _('Zabbix Mibs'),
             'selected_directory' => $selectedDirectory,
             'search' => $search,
             'directories' => $directories,
@@ -140,12 +138,10 @@ class Snmp extends CController {
             'hosts' => $hosts,
             'host_connection' => $hostConnection,
             'manual_connection' => $manualConnection,
-            'test_result' => $testResult,
-            'language' => LanguageManager::getCurrentLanguage(),
-            'is_chinese' => LanguageManager::isChinese()
+            'test_result' => $testResult
         ]);
 
-        $response->setTitle(LanguageManager::t('Zabbix Mibs'));
+        $response->setTitle(_('Zabbix Mibs'));
         $this->setResponse($response);
     }
 

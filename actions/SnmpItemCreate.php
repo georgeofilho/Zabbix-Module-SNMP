@@ -5,10 +5,8 @@ namespace Modules\ZabbixSnmp\Actions;
 use CController;
 use API;
 
-require_once dirname(__DIR__) . '/lib/LanguageManager.php';
 require_once dirname(__DIR__) . '/lib/MibRepository.php';
 
-use Modules\ZabbixSnmp\Lib\LanguageManager;
 use Modules\ZabbixSnmp\Lib\MibRepository;
 
 class SnmpItemCreate extends CController {
@@ -45,12 +43,12 @@ class SnmpItemCreate extends CController {
         $dataType = trim((string) $this->getInput('data_type', ''));
 
         if ($hostid === '') {
-            $this->respond(false, LanguageManager::t('Please select a host first.'));
+            $this->respond(false, _('Please select a host first.'));
             return;
         }
 
         if ($oid === '' || $oid === '-') {
-            $this->respond(false, LanguageManager::t('OID is empty'));
+            $this->respond(false, _('OID is empty'));
             return;
         }
 
@@ -61,7 +59,7 @@ class SnmpItemCreate extends CController {
 
         $interfaceid = $this->getSnmpInterfaceId($hostid);
         if ($interfaceid === '') {
-            $this->respond(false, LanguageManager::t('No SNMP interface found on this host.'));
+            $this->respond(false, _('No SNMP interface found on this host.'));
             return;
         }
 
@@ -71,7 +69,7 @@ class SnmpItemCreate extends CController {
 
         $key = $this->buildUniqueKey($hostid, $oid);
         if ($key === '') {
-            $this->respond(false, LanguageManager::t('Failed to create monitoring item.'));
+            $this->respond(false, _('Failed to create monitoring item.'));
             return;
         }
 
@@ -89,16 +87,16 @@ class SnmpItemCreate extends CController {
         try {
             $result = API::Item()->create($item);
         } catch (\Throwable $e) {
-            $this->respond(false, LanguageManager::t('Failed to create monitoring item.') . ' ' . $e->getMessage());
+            $this->respond(false, _('Failed to create monitoring item.') . ' ' . $e->getMessage());
             return;
         }
 
         if (empty($result['itemids'])) {
-            $this->respond(false, LanguageManager::t('Failed to create monitoring item.'));
+            $this->respond(false, _('Failed to create monitoring item.'));
             return;
         }
 
-        $this->respond(true, LanguageManager::t('Monitoring item created.') . ' (' . $key . ')');
+        $this->respond(true, _('Monitoring item created.') . ' (' . $key . ')');
     }
 
     private function getSnmpInterfaceId(string $hostid): string {

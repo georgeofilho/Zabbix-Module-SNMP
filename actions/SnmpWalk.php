@@ -6,11 +6,9 @@ use CController;
 use CControllerResponseData;
 use API;
 
-require_once dirname(__DIR__) . '/lib/LanguageManager.php';
 require_once dirname(__DIR__) . '/lib/MibRepository.php';
 require_once dirname(__DIR__) . '/lib/SnmpConnectionMapper.php';
 
-use Modules\ZabbixSnmp\Lib\LanguageManager;
 use Modules\ZabbixSnmp\Lib\MibRepository;
 use Modules\ZabbixSnmp\Lib\SnmpConnectionMapper;
 
@@ -61,7 +59,7 @@ class SnmpWalk extends CController {
         }
 
         $response = new CControllerResponseData([
-            'title' => LanguageManager::t('Zabbix Walk'),
+            'title' => _('Zabbix Walk'),
             'groupid' => $groupid,
             'hostid' => $hostid,
             'host_groups' => $hostGroups,
@@ -72,7 +70,7 @@ class SnmpWalk extends CController {
             'template_groups' => $this->getTemplateGroups()
         ]);
 
-        $response->setTitle(LanguageManager::t('Zabbix Walk'));
+        $response->setTitle(_('Zabbix Walk'));
         $this->setResponse($response);
     }
 

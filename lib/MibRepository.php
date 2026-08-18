@@ -2,7 +2,6 @@
 
 namespace Modules\ZabbixSnmp\Lib;
 
-require_once dirname(__DIR__) . '/lib/LanguageManager.php';
 
 class MibRepository {
     private const PREVIEW_LINES = 500;
@@ -539,12 +538,12 @@ class MibRepository {
     public static function testOid(string $oid, array $connection): array {
         $oid = trim($oid);
         if ($oid === '') {
-            return ['ok' => false, 'message' => LanguageManager::t('OID is empty')];
+            return ['ok' => false, 'message' => _('OID is empty')];
         }
 
         $normalizedOid = self::normalizeOid($oid);
         if ($normalizedOid === null) {
-            return ['ok' => false, 'message' => LanguageManager::t('OID format is invalid')];
+            return ['ok' => false, 'message' => _('OID format is invalid')];
         }
 
         $address = trim((string) ($connection['address'] ?? ''));
@@ -552,7 +551,7 @@ class MibRepository {
         $version = strtolower(trim((string) ($connection['version'] ?? '2c')));
 
         if ($address === '') {
-            return ['ok' => false, 'message' => LanguageManager::t('SNMP target address is empty')];
+            return ['ok' => false, 'message' => _('SNMP target address is empty')];
         }
 
         $target = $address . ':' . ($port !== '' ? $port : '161');
@@ -569,19 +568,19 @@ class MibRepository {
 
         return [
             'ok' => false,
-            'message' => LanguageManager::t('No SNMP runtime is available (PHP SNMP extension and snmpget command unavailable).')
+            'message' => _('No SNMP runtime is available (PHP SNMP extension and snmpget command unavailable).')
         ];
     }
 
     public static function walkOid(string $oid, array $connection): array {
         $oid = trim($oid);
         if ($oid === '') {
-            return ['ok' => false, 'message' => LanguageManager::t('OID is empty'), 'lines' => []];
+            return ['ok' => false, 'message' => _('OID is empty'), 'lines' => []];
         }
 
         $normalizedOid = self::normalizeOid($oid);
         if ($normalizedOid === null) {
-            return ['ok' => false, 'message' => LanguageManager::t('OID format is invalid'), 'lines' => []];
+            return ['ok' => false, 'message' => _('OID format is invalid'), 'lines' => []];
         }
 
         $address = trim((string) ($connection['address'] ?? ''));
@@ -589,7 +588,7 @@ class MibRepository {
         $version = strtolower(trim((string) ($connection['version'] ?? '2c')));
 
         if ($address === '') {
-            return ['ok' => false, 'message' => LanguageManager::t('SNMP target address is empty'), 'lines' => []];
+            return ['ok' => false, 'message' => _('SNMP target address is empty'), 'lines' => []];
         }
 
         $target = $address . ':' . ($port !== '' ? $port : '161');
@@ -601,7 +600,7 @@ class MibRepository {
 
         return [
             'ok' => false,
-            'message' => LanguageManager::t('SNMP walk failed'),
+            'message' => _('SNMP walk failed'),
             'lines' => []
         ];
     }
@@ -711,7 +710,7 @@ class MibRepository {
             if ($value !== false) {
                 return ['ok' => true, 'message' => trim((string) $value)];
             }
-            return ['ok' => false, 'message' => LanguageManager::t('SNMP v2c query failed')];
+            return ['ok' => false, 'message' => _('SNMP v2c query failed')];
         }
 
         if ($version === '1' && function_exists('snmpget')) {
@@ -720,7 +719,7 @@ class MibRepository {
             if ($value !== false) {
                 return ['ok' => true, 'message' => trim((string) $value)];
             }
-            return ['ok' => false, 'message' => LanguageManager::t('SNMP v1 query failed')];
+            return ['ok' => false, 'message' => _('SNMP v1 query failed')];
         }
 
         if ($version === '3' && function_exists('snmp3_get')) {
@@ -747,7 +746,7 @@ class MibRepository {
             if ($value !== false) {
                 return ['ok' => true, 'message' => trim((string) $value)];
             }
-            return ['ok' => false, 'message' => LanguageManager::t('SNMP v3 query failed')];
+            return ['ok' => false, 'message' => _('SNMP v3 query failed')];
         }
 
         return null;
@@ -770,7 +769,7 @@ class MibRepository {
 
             $output = @shell_exec($cmd . ' 2>&1');
             if ($output === null) {
-                return ['ok' => false, 'message' => LanguageManager::t('snmpget command failed to execute')];
+                return ['ok' => false, 'message' => _('snmpget command failed to execute')];
             }
 
             $text = trim($output);
@@ -778,7 +777,7 @@ class MibRepository {
                 return ['ok' => true, 'message' => $text];
             }
 
-            return ['ok' => false, 'message' => $text !== '' ? $text : LanguageManager::t('SNMP query failed')];
+            return ['ok' => false, 'message' => $text !== '' ? $text : _('SNMP query failed')];
         }
 
         if ($version === '3') {
@@ -790,7 +789,7 @@ class MibRepository {
             $privPass = (string) ($connection['privpassphrase'] ?? '');
 
             if ($securityName === '') {
-                return ['ok' => false, 'message' => LanguageManager::t('SNMPv3 security name is required')];
+                return ['ok' => false, 'message' => _('SNMPv3 security name is required')];
             }
 
             $cmd = $base
@@ -812,7 +811,7 @@ class MibRepository {
 
             $output = @shell_exec($cmd . ' 2>&1');
             if ($output === null) {
-                return ['ok' => false, 'message' => LanguageManager::t('snmpget command failed to execute')];
+                return ['ok' => false, 'message' => _('snmpget command failed to execute')];
             }
 
             $text = trim($output);
@@ -820,7 +819,7 @@ class MibRepository {
                 return ['ok' => true, 'message' => $text];
             }
 
-            return ['ok' => false, 'message' => $text !== '' ? $text : LanguageManager::t('SNMP query failed')];
+            return ['ok' => false, 'message' => $text !== '' ? $text : _('SNMP query failed')];
         }
 
         return null;
@@ -834,7 +833,7 @@ class MibRepository {
         $symbolicCmd = self::buildWalkCommand($target, $oid, $version, $connection, false);
         if ($symbolicCmd === null) {
             if ($version === '3' && trim((string) ($connection['securityname'] ?? '')) === '') {
-                return ['ok' => false, 'message' => LanguageManager::t('SNMPv3 security name is required'), 'lines' => []];
+                return ['ok' => false, 'message' => _('SNMPv3 security name is required'), 'lines' => []];
             }
 
             return null;
@@ -842,7 +841,7 @@ class MibRepository {
 
         $symbolicOutput = @shell_exec($symbolicCmd . ' 2>&1');
         if ($symbolicOutput === null) {
-            return ['ok' => false, 'message' => LanguageManager::t('SNMP walk command failed to execute'), 'lines' => []];
+            return ['ok' => false, 'message' => _('SNMP walk command failed to execute'), 'lines' => []];
         }
 
         $numericCmd = self::buildWalkCommand($target, $oid, $version, $connection, true);
@@ -907,7 +906,7 @@ class MibRepository {
     private static function formatWalkCommandOutput(string $symbolicOutput, ?string $numericOutput = null): array {
         $text = trim($symbolicOutput);
         if ($text === '') {
-            return ['ok' => false, 'message' => LanguageManager::t('SNMP walk returned no data'), 'lines' => [], 'entries' => []];
+            return ['ok' => false, 'message' => _('SNMP walk returned no data'), 'lines' => [], 'entries' => []];
         }
 
         $symbolicValid = self::filterValidWalkLines(self::splitWalkOutputLines($text));

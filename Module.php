@@ -3,9 +3,7 @@
 namespace Modules\ZabbixSnmp;
 
 
-require_once __DIR__ . '/lib/LanguageManager.php';
 
-use Modules\ZabbixSnmp\Lib\LanguageManager;
 
 use CMenu;
 use CMenuItem;
@@ -33,10 +31,10 @@ class Module extends ModuleBase {
                         ->setIcon('zi-server')
                         ->getSubmenu()
                         ->add(
-                            (new CMenuItem(LanguageManager::t('SNMP Assistant')))->setSubMenu(
+                            (new CMenuItem(_('SNMP Assistant')))->setSubMenu(
                                 new CMenu([
-                                    (new CMenuItem(LanguageManager::t('Zabbix Mibs')))->setAction('snmp'),
-                                    (new CMenuItem(LanguageManager::t('Zabbix Walk')))->setAction('snmp.walk')
+                                    (new CMenuItem(_('Zabbix Mibs')))->setAction('snmp'),
+                                    (new CMenuItem(_('Zabbix Walk')))->setAction('snmp.walk')
                                 ])
                             )
                         );

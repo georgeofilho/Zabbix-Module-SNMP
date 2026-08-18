@@ -4,10 +4,8 @@ namespace Modules\ZabbixSnmp\Actions;
 
 use CController;
 
-require_once dirname(__DIR__) . '/lib/LanguageManager.php';
 require_once dirname(__DIR__) . '/lib/MibRepository.php';
 
-use Modules\ZabbixSnmp\Lib\LanguageManager;
 use Modules\ZabbixSnmp\Lib\MibRepository;
 
 class SnmpSource extends CController {
@@ -46,7 +44,7 @@ class SnmpSource extends CController {
 
         $result = [
             'ok' => false,
-            'message' => LanguageManager::t('No source available'),
+            'message' => _('No source available'),
             'source' => ''
         ];
 
